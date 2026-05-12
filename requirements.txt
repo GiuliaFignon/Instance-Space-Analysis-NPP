@@ -17,3 +17,10 @@ reportlab==4.2.5
 scipy==1.14.1
 six==1.17.0
 tzdata==2024.2
+typing_extensions
+shapely
+loguru
+scikit-learn
+scikit-optimize
+pygad
+alphashape
