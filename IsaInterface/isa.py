@@ -33,8 +33,8 @@ class ISA:
         self.metadata = Metadata(
             feature_names=self.feat_names,
             algorithm_names=self.alg_names,
-            features=df_features.to_numpy(),
-            algorithms=df_algs.to_numpy(),
+            features=df_features.to_numpy().astype(float),
+            algorithms=df_algs.to_numpy().astype(float),
             instance_sources=None,
             instance_labels=self.inst_names,
         )
