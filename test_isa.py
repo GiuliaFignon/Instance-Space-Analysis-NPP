@@ -1,10 +1,17 @@
 import pandas as pd
-
+import numpy as np
 from IsaInterface.isa import ISA
 
 df = pd.read_csv("test_data.csv")
-instance_col_name = df.columns.tolist()[1]
-feat_names = df.columns.tolist()[2:31]
+df = pd.read_csv("Results/path_results_40.csv")
+
+
+df["instance"] = np.array(range(df.shape[0])).astype(str)
+# instance_col_name = df.columns.tolist()[1]
+instance_col_name = 'instance'
+# feat_names = df.columns.tolist()[2:31]
+feat_names = df.columns.tolist()[:29]
+
 alg_names = ["algo_solver_obj", "algo_heuristic_obj", "algo_ga_obj"]
 
 
@@ -28,3 +35,4 @@ custom_options = {
 isa = ISA(df, instance_col_name, feat_names, alg_names, custom_options)
 isa.run(verbose=True)
 isa.isa.model.pythia.accuracy
+

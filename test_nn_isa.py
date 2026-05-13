@@ -1,69 +1,38 @@
-import torch
-import torch.nn as nn
-from torch.ao.nn.quantized.functional import threshold
-from torch.utils.data import DataLoader, TensorDataset, random_split, WeightedRandomSampler
 import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
 
+from nn import NN_Isa
 
-class SimpleFeedforward(nn.Module):
-    def __init__(self, input_size: int, hidden_size: int):
-        super(SimpleFeedforward, self).__init__()
-        self.encoder = nn.Sequential(
-            nn.Linear(input_size, hidden_size),
-            nn.ReLU(),
-            nn.Dropout(p=0.2),
-            nn.Linear(hidden_size, hidden_size),
-            nn.Dropout(p=0.2),
-            nn.Linear(hidden_size, hidden_size),
-            nn.Dropout(p=0.2),
-            nn.Linear(hidden_size, 2)
+df = pd.read_csv("test_data.csv")
+feat_names = df.columns.tolist()[2:31]
+# 
+# df = pd.read_csv("Results/path_results_40.csv")
+# feat_names = df.columns.tolist()[:29]
 
-        )
-        self.decoder = nn.Sequential(
-            nn.Linear(2, hidden_size),
-            nn.ReLU(),
-            nn.Dropout(p=0.2),
-            nn.Linear(hidden_size, hidden_size),
-            nn.Dropout(p=0.2),
-            nn.Linear(hidden_size, hidden_size),
-            nn.Dropout(p=0.2),
-            nn.ReLU(),
-            nn.Linear(hidden_size, input_size)
-        )
+baseline_alg = "algo_solver_obj"
+target_alg = "algo_heuristic_obj"
 
-        self.predictor = nn.Sequential(
-            nn.Linear(2, hidden_size),
-            nn.ReLU(),
-            nn.Dropout(p=0.2),
-            nn.Linear(hidden_size, hidden_size),
-            nn.ReLU(),
-            nn.Dropout(p=0.2),
-            nn.Linear(hidden_size, 1),
-            nn.Sigmoid(),
-        )
+isa = NN_Isa(df=df, feat_names=feat_names, target_alg=target_alg, baseline_alg=baseline_alg)
 
-        self._initialize_weights()
+isa.run()
 
-    def _initialize_weights(self):
-        """Initialize weights using Xavier/Glorot initialization"""
-        for module in self.modules():
-            if isinstance(module, nn.Linear):
-                # Xavier initialization for weights
-                nn.init.xavier_uniform_(module.weight)
-                # Initialize biases to zero
-                if module.bias is not None:
-                    nn.init.constant_(module.bias, 0)
+res = isa.model(isa.X_tensor)
+isa.plot()
 
-    def forward(self, x):
+#
+# threshold = 0.05
+# colors = ['b' if el <= 0.5 - threshold else ('k' if 0.5 - threshold < el <= 0.5 + threshold else 'r')  for el in y_]
+#
+# colors_quadratic = (y_ - 0.5) ** 2
+# colors_quadratic = (colors_quadratic - colors_quadratic.min()) / (colors_quadratic.max() - colors_quadratic.min())
+#
+# plt.scatter(z[:, 0], z[:, 1], marker="o", c=colors, s=2)
+# plt.show()
+#
+# plt.scatter(z[:, 0], z[:, 1], marker="o", c=y_, s=4, cmap='autumn')
+# plt.show()
+#
+# np.unique_counts(colors)
+#
 
-        z = self.encoder(x)
-        x_hat = self.decoder(z)
-        prediction = self.predictor(z)
-        return z, x_hat, prediction
-
-    def evaluate(self, x):
-        with torch.no_grad():
-            return self.forward(x)
-
+#
+# res.shape[0]
