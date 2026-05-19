@@ -6,9 +6,6 @@ df = pd.read_csv("test_data.csv")
 df = pd.read_csv("Results/path_results_40.csv")
 
 
-df["instance"] = np.array(range(df.shape[0])).astype(str)
-# instance_col_name = df.columns.tolist()[1]
-instance_col_name = 'instance'
 # feat_names = df.columns.tolist()[2:31]
 feat_names = df.columns.tolist()[:29]
 
@@ -32,7 +29,7 @@ custom_options = {
 
 
 #Construction of the Instance Space
-isa = ISA(df, instance_col_name, feat_names, alg_names, custom_options)
+isa = ISA(df, feat_names, alg_names, custom_options)
 isa.run(verbose=True)
 isa.isa.model.pythia.accuracy
 

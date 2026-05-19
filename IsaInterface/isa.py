@@ -1,5 +1,7 @@
 from typing import Union, List, Dict
 
+import numpy as np
+
 from instancespace import InstanceSpace, Metadata
 from instancespace.data import options as isa_options
 from instancespace.stages.cloister import CloisterStage
@@ -17,14 +19,14 @@ import os
 
 class ISA:
 
-    def __init__(self, df: pd.DataFrame, instance_col_name: Union[str, int],
-                 feat_names: List[str], alg_names: List[str], custom_options: Dict = None):
+    def __init__(self, df: pd.DataFrame, feat_names: List[str], alg_names: List[str], custom_options: Dict = None):
 
+        df["instance"] = np.array(range(df.shape[0])).astype(str)
         df_features = df[feat_names]
         df_algs = df[alg_names]
         self.feat_names = feat_names
         self.alg_names = alg_names
-        self.inst_names = df[instance_col_name].astype(str).to_list()
+        self.inst_names = df.instance.astype(str).to_list()
 
         # feat_names = ['feature_' + f if not f.startswith('feature_') else f for f in self.feat_names]
         # alg_names = ['algo_' + f if not f.startswith('algo_') else f for f in self.alg_names]
