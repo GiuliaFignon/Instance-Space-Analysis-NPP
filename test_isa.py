@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 from IsaInterface.isa import ISA
+from nn import NN_Isa
 
 df = pd.read_csv("test_data.csv")
 df = pd.read_csv("Results/path_results_40.csv")
@@ -32,4 +33,6 @@ custom_options = {
 isa = ISA(df, feat_names, alg_names, custom_options)
 isa.run(verbose=True)
 isa.isa.model.pythia.accuracy
+
+
 

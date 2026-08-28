@@ -1,5 +1,7 @@
 import os
 import random
+import time
+
 import numpy as np
 import pandas as pd
 import statistics as st
@@ -26,12 +28,12 @@ columns_features=['feature_commodities', 'feature_paths', 'feature_mean_users','
             'feature_partial',
             'feature_1_mean','feature_1_var','feature_2_mean','feature_2_var', 'feature_3_mean','feature_3_var',
             'algo_solver', 'algo_heuristic', 'algo_ga',
-            'algo_solver_obj','algo_heuristic_obj','algo_ga_obj'
+            'algo_solver_obj','algo_heuristic_obj','algo_ga_obj', 'solver_gap'
                   ]
 #'obj_exact', 'obj_h', 'obj_ga'
 POPULATION = 128
 off_size = int(POPULATION / 2)
-ITERATIONS = 1000
+ITERATIONS = 100_000
 MUTATION_RATE = 0.02
 
 H_EVERY = 100
@@ -45,11 +47,13 @@ run = 0
 problems = []
 
 df = pd.DataFrame(columns=columns_features)
-for partial in [True, False]:
-    for n_commodities in range(5,91,5):
-        for n_paths in range(5,91,5):
-            for run in range(4):
+for partial in [True]:
+    for n_commodities in [40]: #range(5,91,5):
+        for n_paths in [40]: #range(5,91,5):
+            for run in range(1000, 2000):
                 print("\nProblem ", 'Partial' if partial else 'Complete', n_commodities, n_paths, run)
+
+                iteration_time = time.time()
                 random.seed(run)
                 np.random.seed(run)
 
@@ -59,8 +63,7 @@ for partial in [True, False]:
                     #pk.dump(problems, var_file)
                 #
 
-                solver = GlobalSolver(npp, verbose=VERBOSE, time_limit=TIME_LIMIT)
-                solver.solve()
+
                 c_od_vals = [commodity.c_od for commodity in npp.commodities]
                 c_p_vals = [commodity.c_p for commodity in npp.commodities]
                 M_p_vals = [commodity.M_p for commodity in npp.commodities]
@@ -111,14 +114,18 @@ for partial in [True, False]:
                 genetic_h.run(ITERATIONS)
 
                 g = Genetic(npp, POPULATION, off_size, MUTATION_RATE, recombination_size, verbose=VERBOSE, n_threads=N_THREADS, seed=run)
-
                 g.run(ITERATIONS)
-                print(g.time, g.best_val)
+                # print(g.time, g.best_val)
 
+
+
+                solver = GlobalSolver(npp, verbose=VERBOSE, time_limit=genetic_h.time)
+                solver.solve()
                 # #gap_g_h = 1 - genetic_h.best_val / solver.obj
                 # #gap_g = 1 - g.best_val / solver.obj
                 print(partial, n_commodities, n_paths, run, genetic_h.heuristic_iterations)
-                print(g.best_val, genetic_h.time, solver.time, genetic_h.best_val, solver.obj, 1 - genetic_h.best_val / solver.obj, '\n')
+                print(genetic_h.time, solver.time, '||',g.best_val,  genetic_h.best_val, solver.obj, '|',
+                      1 - genetic_h.best_val / solver.obj, solver.final_gap, '|', time.time() - iteration_time, '\n')
                 #
                 # #df.loc[row] = [run, n_commodities, n_paths,
                 #                #solver.obj, genetic_h.best_val, g.best_val,
@@ -140,10 +147,10 @@ for partial in [True, False]:
                                 partial,
                                 feat_1_mean, feat_1_var, feat_2_mean, feat_2_var, feat_3_mean, feat_3_var,
                                solver.time, genetic_h.time, g.time,
-                                solver.obj,genetic_h.best_val,g.best_val
+                                solver.obj,genetic_h.best_val,g.best_val, solver.final_gap
                                ]
                 row += 1
 
-if not os.path.exists('Results'):
-    os.makedirs('Results')
-df.to_csv('Results/path_results_longer.csv', index=False)
+            if not os.path.exists('Results'):
+                os.makedirs('Results')
+            df.to_csv('Results/path_results_40_.csv', index=False)
