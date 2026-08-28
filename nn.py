@@ -128,7 +128,7 @@ class NN_Isa:
 
         self.accuracy = {'baseline': (torch.round(accuracy_x_baseline).sum() / accuracy_x_baseline.shape[0]).item(),
                          'target': ((1 - torch.round(res_target)).sum() / res_target.shape[0]).item(),
-                         'global': ((torch.round(res_global) - torch.round(self.Y_tensor)).abs().sum()/self.Y_tensor.shape[0]).item()}
+                         'global': 1 - ((torch.round(res_global) - torch.round(self.Y_tensor)).abs().sum()/self.Y_tensor.shape[0]).item()}
         print('Accuracy:', self.accuracy)
 
     def predict(self, x):
